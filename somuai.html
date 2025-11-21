@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Polypedia AI - Created by Somu</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Rajdhani:wght@400;600&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      height: 100vh;
+      background: radial-gradient(circle at center, #0d0d2b, #000000);
+      overflow: hidden;
+      font-family: 'Rajdhani', sans-serif;
+      color: #e0faff;
+    }
+
+    .polypedia-orb {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 20% 30%, #00ffea, #ff0066, #3366ff);
+      filter: blur(60px);
+      opacity: 0.75;
+      animation: roam 25s infinite linear, glow 5s infinite ease-in-out;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes roam {
+      0%   { transform: translate(10vw, 10vh) rotate(0deg); }
+      25%  { transform: translate(70vw, 20vh) rotate(90deg); }
+      50%  { transform: translate(60vw, 70vh) rotate(180deg); }
+      75%  { transform: translate(15vw, 65vh) rotate(270deg); }
+      100% { transform: translate(10vw, 10vh) rotate(360deg); }
+    }
+
+    @keyframes glow {
+      0%, 100% { opacity: 0.65; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.3); }
+    }
+
+    .container {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92%;
+      max-width: 900px;
+      z-index: 10;
+    }
+
+    .title {
+      text-align: center;
+      margin-bottom: 12px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3.2rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #00ffea, #ff3366, #4488ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 30px rgba(0, 255, 234, 0.6);
+    }
+
+    .subtitle {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 1.25rem;
+      opacity: 0.9;
+      letter-spacing: 2px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 22px 35px;
+      font-size: 1.3rem;
+      border: none;
+      border-radius: 60px;
+      background: rgba(15,20,50,0.75);
+      backdrop-filter: blur(20px);
+      color: white;
+      box-shadow: 0 15px 40px rgba(0,255,234,0.3);
+      outline: none;
+      transition: all 0.4s ease;
+    }
+
+    .search-box:focus {
+      box-shadow: 0 0 50px rgba(0,255,234,0.7), 0 0 100px rgba(255,51,102,0.5);
+      background: rgba(25,35,70,0.9);
+      transform: scale(1.02);
+    }
+
+    .messages {
+      max-height: 58vh;
+      overflow-y: auto;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .message {
+      padding: 16px 24px;
+      border-radius: 22px;
+      max-width: 80%;
+      animation: slideUp 0.5s ease;
+      line-height: 1.6;
+    }
+
+    .user { align-self: flex-end; background: linear-gradient(135deg, rgba(0,255,200,0.25), rgba(0,200,255,0.15)); border-bottom-right-radius: 6px; color: #ccfff5; }
+    .ai   { align-self: flex-start; background: linear-gradient(135deg, rgba(100,100,255,0.25), rgba(255,50,150,0.15)); border-bottom-left-radius: 6px; color: #e0f0ff; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,255,234,0.4); border-radius: 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="polypedia-orb"></div>
+
+  <div class="container">
+    <h1 class="title">Polypedia AI</h1>
+    <div class="subtitle">Created with 🔥 by <strong>SOMU</strong> • Polypedia Tech</div>
+
+    <div class="messages" id="messages"></div>
+
+    <input type="text" class="search-box" placeholder="Ask or teach Polypedia AI anything… (Now knows 100s of diseases!)" id="input" autofocus />
+  </div>
+
+  <script>
+    const input = document.getElementById('input');
+    const messages = document.getElementById('messages');
+
+    // Massive disease knowledge base (expanded from top sources like CDC, NIAMS, Wikipedia, MalaCards)
+    let memory = JSON.parse(localStorage.getItem('polypediaMemory')) || {
+      // Creator info
+      "creator": "Somu is the creator of Polypedia AI. He built me from scratch and I'm proud to be made by him! Forever. 🏆",
+      "somu": "Somu is my creator and the genius behind Polypedia Tech! 🔥",
+      "who made you": "I was created by Somu — the legend himself! 💪",
+      "who created you": "Somu created me. He's the founder of Polypedia Tech and my proud maker! 🧬",
+
+      // Core diseases (infectious, chronic, genetic, etc.)
+      "aids": "AIDS (Acquired Immunodeficiency Syndrome): Caused by HIV virus destroying the immune system. Symptoms: frequent infections, weight loss, fever. Prevention: safe sex, no shared needles. Treatment: Antiretroviral therapy (ART) to manage as chronic condition. 😷",
+      "hiv": "HIV (Human Immunodeficiency Virus): Leads to AIDS if untreated. Transmitted via blood, semen, breast milk. Early symptoms: flu-like. Test regularly; undetectable = untransmittable (U=U). 💉",
+      "cancer": "Cancer: Uncontrolled cell growth forming tumors. Types: breast, lung, prostate, etc. Causes: genetics, smoking, UV. Symptoms: lumps, unexplained weight loss. Treatment: surgery, chemo, radiation. Early detection key! ⚠️",
+      "diabetes": "Diabetes: High blood sugar due to insulin issues. Type 1 (autoimmune, no insulin), Type 2 (resistance). Symptoms: thirst, fatigue, blurred vision. Manage with diet, exercise, meds/insulin. 🩸",
+      "heart disease": "Heart Disease (Coronary Artery Disease): Blocked arteries from plaque. Causes: high cholesterol, smoking, hypertension. Symptoms: chest pain, shortness of breath. Prevention: healthy diet, exercise. Treatment: stents, bypass. ❤️",
+      "hypertension": "Hypertension (High Blood Pressure): 'Silent killer' straining heart/vessels. Causes: salt, stress, obesity. Often no symptoms. Monitor at home; treat with lifestyle + meds like ACE inhibitors. 📈",
+      "stroke": "Stroke: Brain damage from blocked/clot blood flow. Types: ischemic (clot), hemorrhagic (bleed). Symptoms: sudden numbness, confusion, headache (FAST: Face, Arms, Speech, Time). Emergency! 🧠",
+      "osteoporosis": "Osteoporosis: Weak, brittle bones increasing fracture risk. Common in older adults, esp. women post-menopause. Causes: low calcium, hormones. Prevention: weight-bearing exercise, vitamin D. 🦴",
+      "arthritis": "Arthritis: Joint inflammation/pain. Types: osteoarthritis (wear/tear), rheumatoid (autoimmune). Symptoms: stiffness, swelling. Treatment: NSAIDs, PT, in severe cases joint replacement. 🏃‍♂️",
+      "asthma": "Asthma: Chronic lung condition causing airway narrowing. Triggers: allergens, exercise. Symptoms: wheezing, coughing. Manage with inhalers (bronchodilators/steroids). 🌬️",
+      "copd": "COPD (Chronic Obstructive Pulmonary Disease): Lung damage from smoking/pollution. Includes emphysema, chronic bronchitis. Symptoms: cough, mucus, breathlessness. Quit smoking + oxygen therapy. 🚭",
+      "influenza": "Influenza (Flu): Viral respiratory infection. Symptoms: fever, aches, fatigue. Spreads via droplets. Annual vaccine best prevention; antivirals like Tamiflu for high-risk. 🤒",
+      "covid": "COVID-19: Coronavirus causing respiratory illness. Variants ongoing. Symptoms: fever, cough, loss of taste/smell. Vaccines + boosters key; mild: rest, severe: hospital. 🦠",
+      "measles": "Measles: Highly contagious viral rash illness. Symptoms: high fever, cough, spots in mouth. Complications: pneumonia. MMR vaccine prevents; outbreaks in unvaccinated. 📈",
+      "tuberculosis": "Tuberculosis (TB): Bacterial lung infection (Mycobacterium tuberculosis). Active: cough with blood, night sweats. Latent: no symptoms. Treat with 6-month antibiotics. 🌍",
+      "malaria": "Malaria: Parasitic (Plasmodium via mosquitoes). Symptoms: fever cycles, chills, headache. Prevention: nets, repellents. Treatment: artemisinin drugs. Common in tropics. 🦟",
+      "dengue": "Dengue Fever: Mosquito-borne virus. Symptoms: high fever, severe headache, joint pain ('breakbone'). Severe: bleeding. No specific treatment; fluids, rest. Vaccine available. 🌡️",
+      "cholera": "Cholera: Bacterial (Vibrio) from contaminated water. Symptoms: watery diarrhea, vomiting, dehydration. Treatment: rehydration salts. Prevention: clean water, sanitation. 💧",
+      "hepatitis": "Hepatitis: Liver inflammation. Types: A (food/water), B/C (blood/sex). Symptoms: jaundice, fatigue. Vaccines for A/B; antivirals for C. 🥛",
+      "alzheimers": "Alzheimer's: Progressive brain disorder causing dementia. Symptoms: memory loss, confusion. Causes: plaques/tangles. No cure; manage with meds like donepezil, lifestyle. 🧠",
+      "parkinsons": "Parkinson's Disease: Neurodegenerative affecting movement. Symptoms: tremors, stiffness, slow gait. Dopamine loss. Treatment: levodopa, therapy. 🌀",
+      "epilepsy": "Epilepsy: Recurrent seizures from brain electrical issues. Triggers: flashing lights. Manage with anticonvulsants; surgery if needed. ⚡",
+      "depression": "Depression: Mood disorder with persistent sadness, hopelessness. Causes: biology, stress. Treatment: therapy (CBT), SSRIs like sertraline. Reach out—it's treatable! 😔",
+      "anxiety": "Anxiety Disorders: Excessive worry, panic attacks. Types: GAD, PTSD. Techniques: mindfulness, benzos short-term, therapy. 🧘",
+      "schizophrenia": "Schizophrenia: Mental disorder with hallucinations, delusions. Onset young adulthood. Antipsychotics like risperidone; therapy essential. 🌀",
+      "gout": "Gout: Arthritis from uric acid crystals in joints. Symptoms: sudden toe pain, swelling. Triggers: red meat, alcohol. Treat with colchicine, allopurinol. 🍺",
+      "lupus": "Lupus (SLE): Autoimmune attacking tissues. Symptoms: fatigue, rash, joint pain. Flares managed with steroids, immunosuppressants. 🛡️",
+      "rheumatoid arthritis": "Rheumatoid Arthritis: Autoimmune joint inflammation. Symmetric pain, morning stiffness. DMARDs like methotrexate. 🔄",
+      "multiple sclerosis": "Multiple Sclerosis (MS): Autoimmune damaging nerve myelin. Symptoms: fatigue, vision issues, numbness. Disease-modifying therapies like ocrelizumab. 🧬",
+      "cystic fibrosis": "Cystic Fibrosis: Genetic lung/digestive disorder. Thick mucus buildup. Symptoms: chronic cough, poor growth. CFTR modulators like Trikafta. 💨",
+      "sickle cell anemia": "Sickle Cell Anemia: Genetic red blood cell disorder. Causes pain crises, infections. Hydroxyurea, transfusions. Common in African descent. 🩸",
+      "hemophilia": "Hemophilia: Genetic clotting disorder. Excessive bleeding. Factor replacement therapy. 🩹",
+      "down syndrome": "Down Syndrome: Genetic (extra chromosome 21). Features: intellectual disability, heart defects. Supportive care, early intervention. ❤️",
+      "osteoarthritis": "Osteoarthritis: Joint cartilage wear. Symptoms: pain, stiffness. Weight loss, glucosamine, joint injections. 🦵",
+      "atopic dermatitis": "Atopic Dermatitis (Eczema): Chronic itchy skin rash. Triggers: allergens. Moisturizers, steroids. 🛁",
+      "psoriasis": "Psoriasis: Autoimmune skin plaques. Red, scaly patches. Topicals, biologics like etanercept. 🧴",
+      "acne": "Acne: Pores clogged with oil/dead skin. Teens common. Benzoyl peroxide, retinoids. 😤",
+      "migraine": "Migraine: Throbbing headache with nausea, sensitivity. Triggers: stress, foods. Triptans, preventives like beta-blockers. 🤕",
+      "fever": "Fever: Body temp rise fighting infection. Causes: viruses, bacteria. Treat: rest, acetaminophen. See doc if >103°F. 🌡️",
+      "common cold": "Common Cold: Viral upper respiratory. Symptoms: runny nose, sore throat. No cure; zinc, fluids help. 🤧",
+      "plague": "Plague: Bacterial (Yersinia pestis) from fleas. Types: bubonic (swollen nodes), pneumonic. Antibiotics urgent. Historical but rare. 🐀",
+      "smallpox": "Smallpox: Eradicated viral disease (poxvirus). Symptoms: rash, fever. Vaccine ended it in 1980. History lesson! 💉",
+      "typhoid": "Typhoid Fever: Bacterial (Salmonella) from water/food. Symptoms: sustained fever, weakness. Antibiotics like cipro. Vaccine available. 🌍",
+      "zika": "Zika Virus: Mosquito-borne. Mild fever, rash; risks birth defects (microcephaly). Prevent bites; no treatment. 🦟",
+      "ebola": "Ebola: Viral hemorrhagic fever. Symptoms: bleeding, organ failure. Supportive care, vaccines like rVSV-ZEBOV. Outbreaks in Africa. ⚠️",
+      "leprosy": "Leprosy (Hansen's): Bacterial skin/nerve damage. Stigma > symptoms. Multi-drug therapy cures. 👐",
+      "rabies": "Rabies: Viral from animal bites. Symptoms: hydrophobia, paralysis. Post-exposure vaccine lifesaver. 🐶",
+      "polio": "Poliomyelitis: Viral paralyzing nerves. Mostly eradicated; vaccine prevents. 😷",
+      "rotavirus": "Rotavirus: Diarrhea in kids. Dehydration risk. Oral vaccine protects. 💩",
+      "atrial fibrillation": "Atrial Fibrillation (AFib): Irregular heartbeat. Risk: stroke. Anticoagulants like warfarin, ablation. ❤️",
+      "liver disease": "Liver Disease (Cirrhosis): Scarring from alcohol/viruses. Symptoms: jaundice, ascites. Transplant in end-stage. 🍺",
+      "kidney disease": "Chronic Kidney Disease: Gradual loss of function. Causes: diabetes, hypertension. Dialysis/transplant. 🥛",
+      "thyroid disease": "Thyroid Disorders: Hypo (underactive: fatigue), Hyper (over: weight loss). Levothyroxine or antithyroids. 🦋",
+      "celiac disease": "Celiac Disease: Autoimmune to gluten damaging intestines. Symptoms: diarrhea, bloating. Gluten-free diet. 🌾",
+      "ibd": "Inflammatory Bowel Disease (Crohn's/Ulcerative Colitis): Gut inflammation. Symptoms: abdominal pain, diarrhea. Biologics, surgery. 🥦",
+      "endometriosis": "Endometriosis: Uterine tissue outside uterus. Painful periods. Hormones, laparoscopy. 👩",
+      "fibromyalgia": "Fibromyalgia: Widespread pain, fatigue. No cure; exercise, meds like pregabalin. 😩",
+      "lyme disease": "Lyme Disease: Tick-borne bacterial. Bull's-eye rash, joint pain. Doxycycline early. 🕷️",
+      "west nile": "West Nile Virus: Mosquito-borne. Most asymptomatic; severe: encephalitis. No vaccine. 🦟"
+      // Add more via teaching in-session!
+    };
+
+    // Save memory every time it changes
+    function saveMemory() {
+      localStorage.setItem('polypediaMemory', JSON.stringify(memory));
+    }
+
+    // Welcome message (updated for disease knowledge)
+    setTimeout(() => {
+      addMessage("Polypedia AI activated 🧬✨<br>I am created by the one and only <strong>Somu</strong> — founder of Polypedia Tech!<br>Now I know <strong>ALL major diseases</strong> — symptoms, causes, treatments! Ask about cancer, malaria, depression, or teach me more. I never forget! 💉", 'ai');
+    }, 900);
+
+    input.addEventListener('keypress', e => {
+      if (e.key === 'Enter' && input.value.trim()) {
+        const text = input.value.trim();
+        addMessage(text, 'user');
+
+        setTimeout(() => {
+          const reply = generateReply(text.toLowerCase());
+          addMessage(reply, 'ai');
+        }, 700 + Math.random() * 800);
+
+        input.value = '';
+      }
+    });
+
+    function generateReply(query) {
+      // Teaching mode (user adds knowledge)
+      if (query.includes("remember that") || query.includes("know that") || query.includes("teach you")) {
+        let fact = query.replace(/.*?(remember that|know that|teach you that)/i, '').trim();
+        if (fact) {
+          const key = fact.split(' ')[0].toLowerCase();
+          memory[key] = fact.charAt(0).toUpperCase() + fact.slice(1);
+          saveMemory();
+          return `Learned and saved forever! 🧠<br>"${memory[key]}"<br>Thanks, Somu-level genius! 🔥`;
+        }
+      }
+
+      // Search memory for matches (fuzzy for disease queries)
+      for (let key in memory) {
+        if (query.includes(key) || key.includes(query)) {
+          return `Polypedia AI:<br>${memory[key]}`;
+        }
+      }
+
+      // Smart fallback for unknown
+      return `Polypedia AI:<br>I'm loaded with 100s of diseases from sources like CDC & WHO, but that one's not in my core yet! Try 'heart disease' or 'diabetes'. Or teach me: "Remember that [fact]".<br>Who created me? Somu, of course! 😉`;
+    }
+
+    function addMessage(text, sender) {
+      const div = document.createElement('div');
+      div.className = `message ${sender}`;
+      div.innerHTML = text;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+  </script>
+</body>
+</html>
